@@ -198,7 +198,7 @@ const LAMPS = [
 ];
 const SAY = [
   "Watch out for Shadow Imps!", "Use ⚡ FLASH to stun imps!", "Beat the clock for Speed Bonus!",
-  "Boost open bounties for voting weight!", "Collect sparkles for +3s & score!", "Don't forget to withdraw ETH!"
+  "Cool crown & shades, King!", "Collect sparkles for +3s & score!", "Don't forget to withdraw ETH!"
 ];
 const NAMES = [
   ["Mira", "#e85d9a", "beret"], ["Kai", "#4aa3df", "cap"], ["Dewi", "#f2c230", "flower"],
@@ -856,8 +856,115 @@ const ring = new T.Mesh(new T.RingGeometry(.4, .65, 24), new T.MeshBasicMaterial
 const flashWave = new T.Mesh(new T.RingGeometry(.6, 1.0, 28), new T.MeshBasicMaterial({ color: 0x7beeff, transparent: true, opacity: 0, side: T.DoubleSide }));
 flashWave.rotation.x = -Math.PI / 2; flashWave.visible = false; scene.add(flashWave);
 
-/* Scaled-Down Articulated Characters (CS = 0.62) */
-function makeChar(col, name, hat, isPlayer) {
+/* Custom Mascot Hero: Furry Ape King (Purple Crown, Cyan Shades, Toothy Grin, White/Red-Sash Toga, Basketball) */
+function makeHero() {
+  const g = new T.Group(), rig = new T.Group(); g.add(rig); g.scale.setScalar(.56);
+  const fur = M("#7b4b25"), skin = M("#eab896"), blk = M("#181822"), red = M("#d6362c"), gold = M("#ffd23f");
+
+  // Round furry head/upper torso
+  put(rig, SPH(.92, 14, 12), fur, 0, 1.88, 0).scale.set(1.06, .98, .94);
+
+  // White Toga with Gold/Red Collar & Diagonal Red Sash
+  const togaTex = ctex(256, 128, gg => {
+    gg.fillStyle = "#f4f1ea"; gg.fillRect(0, 0, 256, 128);
+    gg.strokeStyle = "#b0241b"; gg.lineWidth = 28;
+    gg.beginPath(); gg.moveTo(64, 6); gg.lineTo(192, 126); gg.stroke();
+    gg.strokeStyle = "#d9362b"; gg.lineWidth = 22;
+    gg.beginPath(); gg.moveTo(64, 6); gg.lineTo(192, 126); gg.stroke();
+    gg.fillStyle = "#ffd23f"; gg.fillRect(0, 0, 256, 14);
+    gg.fillStyle = "#d9362b"; gg.fillRect(0, 0, 256, 6);
+  });
+  const toga = put(rig, CYL(.87, .96, 1.15, 16), new T.MeshStandardMaterial({ map: togaTex, roughness: .85 }), 0, 1.12, 0);
+  toga.rotation.y = Math.PI;
+
+  // Big Peach Ape Ears
+  [-.92, .92].forEach(x => {
+    put(rig, SPH(.32, 10, 8), skin, x, 2.12, -.02).scale.set(.52, 1.0, .75);
+    put(rig, SPH(.18, 8, 6), M("#c98872"), x * 1.02, 2.12, .06).scale.set(.45, .8, .5);
+  });
+
+  // Purple Crown with Gold Band & Yellow Diamond Gems
+  put(rig, CYL(.46, .43, .16, 14), gold, 0, 2.74, 0);
+  put(rig, CYL(.55, .44, .34, 12), M("#7c3ec4"), 0, 2.94, 0);
+  for (let i = 0; i < 6; i++) {
+    const a = i / 6 * Math.PI * 2;
+    put(rig, CONE(.14, .32, 4), M("#8f4ee0"), Math.sin(a) * .45, 3.22, Math.cos(a) * .45);
+    put(rig, new T.OctahedronGeometry(.075, 0), gold, Math.sin(a) * .49, 2.94, Math.cos(a) * .49, true);
+  }
+
+  // Peeking Eyes + Black Sunglasses with Cyan Diagonal Glare
+  [-.24, .24].forEach(x => put(rig, SPH(.18, 8, 6), B(0xffffff), x, 2.34, .74, true));
+  const lensTex = ctex(128, 64, gg => {
+    gg.fillStyle = "#143d47"; gg.fillRect(0, 0, 128, 64);
+    gg.fillStyle = "#48f0d8";
+    gg.beginPath(); gg.moveTo(18, 64); gg.lineTo(44, 0); gg.lineTo(66, 0); gg.lineTo(40, 64); gg.fill();
+    gg.beginPath(); gg.moveTo(78, 64); gg.lineTo(100, 0); gg.lineTo(114, 0); gg.lineTo(92, 64); gg.fill();
+  });
+  const lensMat = new T.MeshBasicMaterial({ map: lensTex });
+  [-.26, .26].forEach(x => {
+    put(rig, BOX(.46, .32, .12), blk, x, 2.24, .88);
+    put(rig, BOX(.38, .24, .04), lensMat, x, 2.24, .94, true);
+  });
+  put(rig, BOX(.18, .08, .1), blk, 0, 2.28, .88);
+  [-.52, .52].forEach(x => put(rig, BOX(.06, .07, .65), blk, x, 2.26, .58));
+
+  // Peach Muzzle, Nostrils & Huge Open Toothy Grin
+  put(rig, SPH(.4, 10, 8), skin, 0, 1.98, .78).scale.set(1.38, .6, .7);
+  [-.11, .11].forEach(x => put(rig, SPH(.055, 6, 6), blk, x, 2.02, 1.05, true));
+  put(rig, BOX(.92, .44, .26), M("#2b1018"), 0, 1.66, .78, true); // dark mouth
+  put(rig, SPH(.24, 8, 6), M("#e06d72"), 0, 1.54, .85, true).scale.set(1.35, .45, .8); // tongue
+  put(rig, SPH(.32, 10, 8), skin, 0, 1.4, .74).scale.set(1.45, .36, .75); // lower chin
+  // Sharp/chunky teeth
+  [-.34, -.17, 0, .17, .34].forEach((x, idx) => {
+    const h = idx === 0 || idx === 4 ? .16 : .12;
+    put(rig, CONE(.065, h, 4), B(0xffffff), x, 1.82, .91, true).rotation.x = Math.PI;
+    put(rig, CONE(.06, h, 4), B(0xffffff), x, 1.50, .91, true);
+  });
+
+  // Left & Right Arms (white sleeves + trim + furry arms)
+  const armL = new T.Group(); armL.position.set(.96, 1.42, 0); rig.add(armL);
+  put(armL, CYL(.22, .27, .42, 8), M("#f4f1ea"), 0, -.12, 0);
+  put(armL, CYL(.28, .28, .08, 8), red, 0, -.32, 0);
+  put(armL, CYL(.15, .17, .46, 8), fur, 0, -.54, 0);
+  put(armL, SPH(.16, 7, 6), skin, 0, -.8, .04);
+
+  const armR = new T.Group(); armR.position.set(-.96, 1.42, 0); rig.add(armR);
+  put(armR, CYL(.22, .27, .42, 8), M("#f4f1ea"), 0, -.12, 0);
+  put(armR, CYL(.28, .28, .08, 8), red, 0, -.32, 0);
+  put(armR, CYL(.15, .17, .46, 8), fur, 0, -.54, 0);
+  put(armR, SPH(.16, 7, 6), skin, 0, -.8, .04);
+
+  // Basketball in Right Hand!
+  const bTex = ctex(128, 128, gg => {
+    gg.fillStyle = "#e87224"; gg.fillRect(0, 0, 128, 128);
+    gg.strokeStyle = "#2b1608"; gg.lineWidth = 5;
+    gg.beginPath(); gg.moveTo(0, 64); gg.lineTo(128, 64); gg.moveTo(64, 0); gg.lineTo(64, 128); gg.stroke();
+    gg.beginPath(); gg.arc(64, 64, 38, 0, 7); gg.stroke();
+  });
+  const ball = put(armR, SPH(.48, 14, 12), new T.MeshStandardMaterial({ map: bTex, roughness: .7 }), -.26, -.85, .15);
+
+  // Short Furry Legs & Feet
+  const legL = new T.Group(); legL.position.set(.42, .52, 0); rig.add(legL);
+  put(legL, CYL(.2, .18, .48, 8), fur, 0, -.18, 0);
+  put(legL, SPH(.22, 8, 6), skin, 0, -.42, .1).scale.set(1.0, .6, 1.35);
+
+  const legR = new T.Group(); legR.position.set(-.42, .52, 0); rig.add(legR);
+  put(legR, CYL(.2, .18, .48, 8), fur, 0, -.18, 0);
+  put(legR, SPH(.22, 8, 6), skin, 0, -.42, .1).scale.set(1.0, .6, 1.35);
+
+  // Mini Poidh Camera + Shoulder Lantern for Night
+  put(rig, BOX(.42, .28, .22), M("#232536"), .45, 1.25, .86);
+  put(rig, CYL(.11, .11, .12, 8), M("#7ceeff"), .45, 1.25, .98).rotation.x = Math.PI / 2;
+  put(rig, CYL(.04, .04, .9, 4), M("#4a3320"), .95, 2.0, -.25, true);
+  put(rig, SPH(.24, 8, 6), bulbM, .95, 2.48, -.25, true);
+
+  const l = label("You"); l.scale.set(4.2, 1.05, 1); l.position.y = 4.4; g.add(l);
+  g.userData = { rig, armL, armR, legL, legR, ball };
+  scene.add(g); return g;
+}
+
+/* Villager Bots (CS = 0.62) */
+function makeChar(col, name, hat) {
   const g = new T.Group(), rig = new T.Group(); g.add(rig); g.scale.setScalar(CS);
   put(rig, CYL(.46, .78, 1.55, 8), M(col), 0, 1.25, 0);
   put(rig, SPH(.56, 10, 8), M("#f2cba2"), 0, 2.45, 0);
@@ -878,13 +985,6 @@ function makeChar(col, name, hat, isPlayer) {
   const armR = put(rig, BOX(.22, .72, .22), M(col), .64, 1.4, 0);
   const legL = put(rig, BOX(.26, .62, .26), M("#3d2d22"), -.24, .32, 0);
   const legR = put(rig, BOX(.26, .62, .26), M("#3d2d22"), .24, .32, 0);
-  if (isPlayer) {
-    put(rig, BOX(.72, .8, .38), M("#6e4720"), 0, 1.35, -.55);
-    put(rig, BOX(.46, .34, .26), M("#232536"), 0, 1.45, .56);
-    put(rig, CYL(.12, .12, .14, 8), M("#a8d8ff"), 0, 1.45, .72).rotation.x = Math.PI / 2;
-    put(rig, CYL(.04, .04, 1.1, 4), M("#4a3320"), .92, 1.55, .25, true);
-    put(rig, SPH(.26, 8, 6), bulbM, .92, 2.15, .25, true);
-  }
   const l = label(name); l.scale.set(4.0, 1.0, 1); l.position.y = 4.3; g.add(l);
   g.userData = { rig, armL, armR, legL, legR };
   scene.add(g); return g;
@@ -895,9 +995,11 @@ function animChar(g, moving, t) {
     const s = Math.sin(t); u.rig.position.y = Math.abs(s) * .16;
     u.armL.rotation.x = s * .65; u.armR.rotation.x = -s * .65;
     u.legL.rotation.x = -s * .7; u.legR.rotation.x = s * .7;
+    if (u.ball) u.ball.position.y = -.78 + Math.abs(Math.sin(t * 1.4)) * .28;
   } else {
     u.rig.position.y *= .8; u.armL.rotation.x *= .8; u.armR.rotation.x *= .8;
     u.legL.rotation.x *= .8; u.legR.rotation.x *= .8;
+    if (u.ball) u.ball.position.y = -.85 + Math.sin(S.clock * 3) * .04;
   }
 }
 function setBubble(b, text) {
@@ -910,13 +1012,13 @@ function setBubble(b, text) {
   const s = new T.Sprite(new T.SpriteMaterial({ map: tx, depthTest: false, transparent: true }));
   s.scale.set(8.6, 1.5, 1); s.position.y = 5.8; s.renderOrder = 6; b.g.add(s); b.bs = s;
 }
-const pl = makeChar("#e0483e", "You", "cap", true);
-const plLight = new T.PointLight(0xffc978, 0, 22); plLight.position.set(.92, 2.3, .25); pl.add(plLight);
+const pl = makeHero();
+const plLight = new T.PointLight(0xffc978, 0, 22); plLight.position.set(.95, 2.6, -.25); pl.add(plLight);
 let bots3d = null;
 function ensureBots() {
   if (bots3d === bots) return;
   if (bots3d) bots3d.forEach(b => scene.remove(b.g));
-  bots.forEach(b => { b.g = makeChar(b.c, b.n, b.hat, false); });
+  bots.forEach(b => { b.g = makeChar(b.c, b.n, b.hat); });
   bots3d = bots;
 }
 
@@ -959,7 +1061,6 @@ function updEnemiesAndMotes(dt) {
     db.querySelector("span").textContent = S.dashCd > 0 ? Math.ceil(S.dashCd) + "s" : "FLASH";
   } else db.style.display = "none";
 
-  // Sparkle Motes
   MOTES.forEach(mo => {
     if (mo.cd > 0) {
       mo.cd -= dt; if (mo.cd <= 0) mo.m.visible = true;
@@ -974,7 +1075,6 @@ function updEnemiesAndMotes(dt) {
     }
   });
 
-  // Shadow Imps
   IMPS.forEach(im => {
     if (im.stun > 0) {
       im.stun -= dt; im.g.rotation.y += dt * 10;
@@ -1005,12 +1105,8 @@ function updEnemiesAndMotes(dt) {
       const h = $("hurt"); h.classList.add("on"); setTimeout(() => h.classList.remove("on"), 120);
       const kx = (S.px - im.x) / (dToPl || 1) * 32, ky = (S.py - im.y) / (dToPl || 1) * 32;
       [S.px, S.py] = resolveObstacles(S.px + kx, S.py + ky); S.route = [];
-      if (S.active) {
-        S.bountyTime = Math.max(1, S.bountyTime - 5);
-        toast("😈 Shadow Imp startled you! -5s Bounty Time!");
-      } else {
-        toast("😈 Watch out for patrolling Shadow Imps!");
-      }
+      if (S.active) { S.bountyTime = Math.max(1, S.bountyTime - 5); toast("😈 Shadow Imp startled you! -5s Bounty Time!"); }
+      else toast("😈 Watch out for patrolling Shadow Imps!");
       hud();
     }
   });
@@ -1022,12 +1118,10 @@ $("dashBtn").onclick = () => {
   flashWave.visible = true; flashWave.position.set(S.px * U, .22, S.py * U);
   flashWave.scale.setScalar(.8); flashWave.material.opacity = .9;
   let stunned = 0;
-  IMPS.forEach(im => {
-    if (Math.hypot(im.x - S.px, im.y - S.py) < 78) { im.stun = 4.0; stunned++; }
-  });
+  IMPS.forEach(im => { if (Math.hypot(im.x - S.px, im.y - S.py) < 78) { im.stun = 4.0; stunned++; } });
   if (stunned > 0) {
     S.rep += stunned * 2; hud(); saveGame();
-    toast("⚡ FLASH! Stunned " + stunned + " Imp" + (stunned > 1 ? "s" : "") + " (+ " + (stunned * 2) + " Score)!");
+    toast("⚡ FLASH! Stunned " + stunned + " Imp" + (stunned > 1 ? "s" : "") + " (+" + (stunned * 2) + " Score)!");
   }
 };
 
@@ -1054,7 +1148,6 @@ function env() {
   return k;
 }
 
-/* Obstacles matching BS = 0.68 */
 const OBS = [];
 HOUSES.forEach(([x, y, w]) => OBS.push({ x: x * U, z: y * U, rx: w * U / 2 * BS + .6, rz: 3 * BS + .6 }));
 OBS.push({ x: 45, z: 48.5, rx: 6.8, rz: 4.35 }, { x: 33, z: 62.5, rx: 2.5, rz: 1.0 }, { x: 18, z: 33, rx: 2.8, rz: 2.8 },
@@ -1073,7 +1166,6 @@ function resolveObstacles(px, py) {
   return [clamp(x / U, 18, WW - 18), clamp(z / U, 18, WH - 18)];
 }
 
-/* Camera Mode matched to BS = 0.68 */
 const QV = {
   well: { p: [18, 1.8, 43], c: [18, 1.7, 33], ax: 3.8, ay: .9, fx: 1.4, fy: 2.6, jump: 1 },
   market: { p: [73, 1.8, 46.5], c: [73, 2.9, 36], ax: 5.2, ay: 1.3, fx: 1.8, fy: 2.8 },
@@ -1415,7 +1507,6 @@ function drawMM(m) {
   PATHS.forEach(p => { c.beginPath(); c.moveTo(p[0][0] * k, p[0][1] * k); p.slice(1).forEach(q => c.lineTo(q[0] * k, q[1] * k)); c.stroke(); });
   c.fillStyle = "#a83a32";
   [[450, 485], [180, 330], [730, 355], [760, 170], [190, 1110], [730, 1140]].forEach(a => c.fillRect(a[0] * k - 2, a[1] * k - 2, 4, 4));
-  // Enemy dots on minimap
   c.fillStyle = "#d44dff"; IMPS.forEach(im => { c.beginPath(); c.arc(im.x * k, im.y * k, 2.2, 0, 7); c.fill(); });
   if (Math.sin(S.clock * 6) > -.3) { c.fillStyle = "#ffb347"; c.beginPath(); c.arc(m.x * k, m.y * k, 4.2, 0, 7); c.fill(); }
   c.fillStyle = "#ffffff"; c.beginPath(); c.arc(S.px * k, S.py * k, 3.2, 0, 7); c.fill();
